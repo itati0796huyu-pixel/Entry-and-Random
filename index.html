@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>パーティランダムツールBOX</title>
+<style>
+  :root {
+    --bg: #111827;
+    --bg2: #1f2937;
+    --card: rgba(255,255,255,.08);
+    --card2: rgba(255,255,255,.12);
+    --text: #f9fafb;
+    --muted: #cbd5e1;
+    --accent: #facc15;
+    --accent2: #fb7185;
+    --accent3: #38bdf8;
+    --good: #34d399;
+    --danger: #fb7185;
+    --line: rgba(255,255,255,.18);
+    --shadow: 0 18px 45px rgba(0,0,0,.35);
+    --radius: 22px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at top left, rgba(56,189,248,.22), transparent 30%),
+      radial-gradient(circle at top right, rgba(251,113,133,.22), transparent 28%),
+      radial-gradient(circle at bottom, rgba(250,204,21,.18), transparent 35%),
+      linear-gradient(135deg, #0f172a, #111827 45%, #030712);
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 28px 18px 14px;
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  .hero {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: rgba(255,255,255,.07);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(26px, 5vw, 48px);
+    letter-spacing: .02em;
+    line-height: 1.08;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  .mini-note {
+    color: #e5e7eb;
+    background: rgba(0,0,0,.18);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 18px 36px;
+  }
+
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 0;
+    margin-bottom: 10px;
+    background: linear-gradient(to bottom, rgba(17,24,39,.96), rgba(17,24,39,.72), transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .tab-btn {
+    white-space: nowrap;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.09);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: .18s;
+  }
+
+  .tab-btn.active,
+  .tab-btn:hover {
+    background: linear-gradient(135deg, var(--accent), #fb923c);
+    color: #111827;
+    transform: translateY(-1px);
+  }
+
+  section.tool {
+    display: none;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: rgba(255,255,255,.075);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    backdrop-filter: blur(14px);
+  }
+
+  section.tool.active {
+    display: block;
+    animation: fadeIn .25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .grid.reverse {
+    grid-template-columns: 1fr minmax(280px, 420px);
+  }
+
+  @media (max-width: 860px) {
+    .grid,
+    .grid.reverse {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: rgba(0,0,0,.19);
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 24px;
+  }
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+  }
+
+  label {
+    display: block;
+    color: #f8fafc;
+    font-weight: 700;
+    margin: 12px 0 6px;
+    font-size: 14px;
+  }
+
+  textarea,
+  input,
+  select {
+    width: 100%;
+    color: var(--text);
+    background: rgba(15,23,42,.8);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    padding: 11px 12px;
+    font: inherit;
+    outline: none;
+  }
+
+  textarea {
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  input[type="checkbox"] {
+    width: auto;
+    transform: scale(1.15);
+    margin-right: 8px;
+  }
+
+  .inline {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .inline > * {
+    flex: 1 1 120px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    margin: 10px 0 0;
+  }
+
+  button {
+    border: 0;
+    color: #111827;
+    background: linear-gradient(135deg, var(--accent), #fb923c);
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(0,0,0,.18);
+    transition: .16s ease;
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+  }
+
+  button:active {
+    transform: translateY(1px) scale(.99);
+  }
+
+  button.secondary {
+    color: var(--text);
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: none;
+  }
+
+  button.danger {
+    color: #fff;
+    background: linear-gradient(135deg, #ef4444, #fb7185);
+  }
+
+  button.good {
+    color: #042f2e;
+    background: linear-gradient(135deg, #34d399, #a7f3d0);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .btn-row button {
+    flex: 1 1 140px;
+  }
+
+  .result {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.18);
+    background:
+      linear-gradient(135deg, rgba(250,204,21,.18), rgba(56,189,248,.12)),
+      rgba(0,0,0,.18);
+    min-height: 68px;
+  }
+
+  .result .label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .result .big {
+    font-size: clamp(24px, 5vw, 44px);
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .wheel-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 420px;
+  }
+
+  #wheelCanvas {
+    width: min(92vw, 430px);
+    height: min(92vw, 430px);
+    max-width: 100%;
+    border-radius: 50%;
+    filter: drop-shadow(0 20px 35px rgba(0,0,0,.32));
+    transition: transform 4s cubic-bezier(.09,.7,.1,1);
+  }
+
+  .pointer {
+    position: absolute;
+    top: 18px;
+    width: 0;
+    height: 0;
+    border-left: 22px solid transparent;
+    border-right: 22px solid transparent;
+    border-top: 42px solid #fff;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.35));
+    z-index: 4;
+  }
+
+  .wheel-center {
+    position: absolute;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, #facc15 45%, #f97316);
+    border: 6px solid rgba(255,255,255,.85);
+    box-shadow: 0 8px 18px rgba(0,0,0,.35);
+    display: grid;
+    place-items: center;
+    color: #111827;
+    font-weight: 900;
+  }
+
+  .dice-stage {
+    min-height: 300px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.16), transparent 45%),
+      rgba(0,0,0,.17);
+  }
+
+  .dice-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    perspective: 900px;
+    padding: 28px 12px;
+  }
+
+  .die {
+    width: 78px;
+    height: 78px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #f8fafc, #dbeafe);
+    color: #111827;
+    font-size: 34px;
+    font-weight: 950;
+    box-shadow: 0 18px 25px rgba(0,0,0,.28), inset -8px -8px 18px rgba(0,0,0,.10), inset 8px 8px 18px rgba(255,255,255,.75);
+    transform-style: preserve-3d;
+  }
+
+  .die.rolling {
+    animation: diceRoll .72s ease-in-out infinite;
+  }
+
+  @keyframes diceRoll {
+    0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateY(0); }
+    30% { transform: rotateX(160deg) rotateY(120deg) rotateZ(40deg) translateY(-18px); }
+    60% { transform: rotateX(300deg) rotateY(250deg) rotateZ(110deg) translateY(6px); }
+    100% { transform: rotateX(520deg) rotateY(400deg) rotateZ(180deg) translateY(0); }
+  }
+
+  .history-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.14);
+    color: #f8fafc;
+    font-size: 13px;
+  }
+
+  .prob-row {
+    display: grid;
+    grid-template-columns: 1fr 92px 40px;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .prob-row button {
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  @media (max-width: 520px) {
+    .prob-row {
+      grid-template-columns: 1fr 76px 38px;
+    }
+  }
+
+  .flash {
+    animation: flash .46s ease;
+  }
+
+  @keyframes flash {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.04); filter: brightness(1.35); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  .lottery-box {
+    min-height: 290px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(250,204,21,.25), transparent 44%),
+      rgba(0,0,0,.2);
+    overflow: hidden;
+  }
+
+  .lottery-card {
+    width: min(330px, 90%);
+    min-height: 150px;
+    border-radius: 26px;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,.94), rgba(219,234,254,.92));
+    color: #111827;
+    font-size: clamp(28px, 6vw, 46px);
+    font-weight: 950;
+    transform: rotate(-2deg);
+    box-shadow: 0 22px 35px rgba(0,0,0,.3);
+  }
+
+  .lottery-card.drawing {
+    animation: cardShake .12s linear infinite;
+  }
+
+  @keyframes cardShake {
+    from { transform: translateX(-5px) rotate(-3deg); }
+    to { transform: translateX(5px) rotate(3deg); }
+  }
+
+  .amida-wrap {
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .amida-stage {
+    min-width: 620px;
+    border-radius: 22px;
+    background: rgba(0,0,0,.18);
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+  }
+
+  #amidaCanvas {
+    width: 100%;
+    height: 430px;
+    background:
+      linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border-radius: 18px;
+  }
+
+  .small-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 680px) {
+    .small-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card-mini {
+    padding: 14px;
+    border-radius: 20px;
+    background: rgba(0,0,0,.19);
+    border: 1px solid rgba(255,255,255,.13);
+  }
+
+  .coin {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 14px auto;
+    background: radial-gradient(circle at 35% 30%, #fff7ad, #facc15 48%, #b45309);
+    color: #111827;
+    font-size: 38px;
+    font-weight: 950;
+    box-shadow: 0 16px 32px rgba(0,0,0,.28);
+    transform-style: preserve-3d;
+  }
+
+  .coin.flipping {
+    animation: coinFlip .12s linear infinite;
+  }
+
+  @keyframes coinFlip {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(180deg); }
+  }
+
+  .team-output {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .team-card {
+    border-radius: 18px;
+    padding: 12px;
+    background: rgba(255,255,255,.11);
+    border: 1px solid rgba(255,255,255,.15);
+  }
+
+  .team-card strong {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .copy-area {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+    z-index: 999;
+    background: rgba(15,23,42,.95);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px;
+    padding: 11px 16px;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+    transition: .2s;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+
+  .participant-card {
+    display: grid;
+    grid-template-columns: 130px 1fr 110px;
+    gap: 10px;
+    align-items: start;
+    border-radius: 16px;
+    padding: 11px;
+    margin-top: 8px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.14);
+  }
+
+  .participant-card.join {
+    border-color: rgba(52,211,153,.55);
+    background: rgba(52,211,153,.12);
+  }
+
+  .participant-card.no {
+    opacity: .72;
+  }
+
+  .participant-card.unknown {
+    border-color: rgba(250,204,21,.36);
+  }
+
+  .participant-name {
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .participant-message {
+    color: #e5e7eb;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .state-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 999px;
+    padding: 7px 9px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #111827;
+    background: #cbd5e1;
+    white-space: nowrap;
+  }
+
+  .state-badge.join {
+    background: #34d399;
+  }
+
+  .state-badge.no {
+    background: #fb7185;
+    color: #fff;
+  }
+
+  .state-badge.unknown {
+    background: #facc15;
+  }
+
+  @media (max-width: 680px) {
+    .participant-card {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .output-box {
+    min-height: 180px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .footer {
+    margin-top: 18px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <h1>パーティランダムツールBOX</h1>
+    <p class="subtitle">
+      ルーレット、サイコロ、確率抽選、くじ引き、あみだくじ、コイントス、順番決め、チーム分け、ランダムお題までまとめた遊び用HTMLです。
+      参加者の名前や数字を自由に入れて使えます。
+    </p>
+    <div class="mini-note">
+      使い方：このHTMLファイルをブラウザで開くだけです。ネット接続不要。Discord画面共有やスマホでも使いやすいようにしています。
+    </div>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs" aria-label="ツール切り替え">
+    <button class="tab-btn active" data-tab="roulette">円形ルーレット</button>
+    <button class="tab-btn" data-tab="dice">任意ダイス</button>
+    <button class="tab-btn" data-tab="probability">確率ジェネレーター</button>
+    <button class="tab-btn" data-tab="lottery">くじ引き</button>
+    <button class="tab-btn" data-tab="amida">あみだくじ</button>
+    <button class="tab-btn" data-tab="participants">参加希望抽出</button>
+    <button class="tab-btn" data-tab="extras">便利ランダム</button>
+  </nav>
+
+  <section id="roulette" class="tool active">
+    <div class="grid">
+      <div class="panel">
+        <h2>円形ルーレット</h2>
+        <p class="muted">名前、数字、罰ゲーム、お題などを1行ずつ入力してください。円形の盤面が回転して止まります。</p>
+
+        <label for="rouletteItems">ルーレット項目</label>
+        <textarea id="rouletteItems">1
+2
+3
+4
+5
+6</textarea>
+
+        <div class="inline">
+          <div>
+            <label for="roulettePreset">プリセット</label>
+            <select id="roulettePreset">
+              <option value="">選択してください</option>
+              <option value="numbers6">1〜6</option>
+              <option value="numbers10">1〜10</option>
+              <option value="yesno">YES / NO</option>
+              <option value="talk">トークお題</option>
+              <option value="party">パーティ指令</option>
+            </select>
+          </div>
+          <div>
+            <label for="spinPower">回転の強さ</label>
+            <select id="spinPower">
+              <option value="normal">普通</option>
+              <option value="strong">強め</option>
+              <option value="dramatic">かなり派手</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="removeRouletteWinner">
+          <span>当たった項目を次回から外す</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="drawWheelBtn">ルーレット開始</button>
+          <button class="secondary" id="redrawWheelBtn">盤面更新</button>
+          <button class="secondary" id="copyRouletteBtn">結果コピー</button>
+        </div>
+
+        <div class="result" id="rouletteResult">
+          <div class="label">結果</div>
+          <div class="big">未抽選</div>
+        </div>
+      </div>
+
+      <div class="panel wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="720" height="720"></canvas>
+        <div class="wheel-center">SPIN</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dice" class="tool">
+    <div class="grid reverse">
+      <div class="panel dice-stage">
+        <div>
+          <div class="dice-area" id="diceArea">
+            <div class="die">?</div>
+          </div>
+          <div class="result" id="diceResult">
+            <div class="label">合計</div>
+            <div class="big">未ロール</div>
+          </div>
+          <div class="history-list" id="diceHistory"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>任意ダイス</h2>
+        <p class="muted">D6、D20、D100だけでなく、好きな面数のダイスを振れます。複数個にも対応。</p>
+
+        <div class="inline">
+          <div>
+            <label for="diceCount">個数</label>
+            <input id="diceCount" type="number" min="1" max="30" value="2">
+          </div>
+          <div>
+            <label for="diceSides">面数</label>
+            <select id="diceSides">
+              <option value="4">D4</option>
+              <option value="6" selected>D6</option>
+              <option value="8">D8</option>
+              <option value="10">D10</option>
+              <option value="12">D12</option>
+              <option value="20">D20</option>
+              <option value="100">D100</option>
+              <option value="custom">任意</option>
+            </select>
+          </div>
+          <div id="customSidesWrap" style="display:none;">
+            <label for="customSides">任意面数</label>
+            <input id="customSides" type="number" min="2" max="9999" value="30">
+          </div>
+        </div>
+
+        <div class="inline">
+          <div>
+            <label for="diceModifier">補正値</label>
+            <input id="diceModifier" type="number" value="0">
+          </div>
+          <div>
+            <label for="diceKeep">出力形式</label>
+            <select id="diceKeep">
+              <option value="sum">合計</option>
+              <option value="max">最大値</option>
+              <option value="min">最小値</option>
+              <option value="list">出目一覧のみ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="rollDiceBtn">ダイスを振る</button>
+          <button class="secondary" id="clearDiceHistoryBtn">履歴クリア</button>
+          <button class="secondary" id="copyDiceBtn">結果コピー</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="probability" class="tool">
+    <div class="grid">
+      <div class="panel">
+        <h2>任意の確率ジェネレーター</h2>
+        <p class="muted">「成功30%、失敗70%」のような判定や、複数の候補に重みをつけた乱数抽選ができます。</p>
+
+        <h3>シンプル％判定</h3>
+        <div class="inline">
+          <div>
+            <label for="successName">成功名</label>
+            <input id="successName" value="成功">
+          </div>
+          <div>
+            <label for="successRate">確率%</label>
+            <input id="successRate" type="number" min="0" max="100" value="50">
+          </div>
+          <div>
+            <label for="failName">失敗名</label>
+            <input id="failName" value="失敗">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="rollPercentBtn">％判定する</button>
+        </div>
+
+        <hr style="border-color:rgba(255,255,255,.12); margin:18px 0;">
+
+        <h3>重み付き抽選</h3>
+        <p class="muted">数値は合計100でなくても大丈夫です。比率として扱います。</p>
+        <div id="probRows"></div>
+        <div class="btn-row">
+          <button class="secondary" id="addProbRowBtn">行を追加</button>
+          <button id="rollWeightBtn">重み抽選する</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="result" id="probResult">
+          <div class="label">結果</div>
+          <div class="big">未抽選</div>
+        </div>
+        <div class="history-list" id="probHistory"></div>
+        <div class="btn-row">
+          <button class="secondary" id="copyProbBtn">結果コピー</button>
+          <button class="secondary" id="clearProbHistoryBtn">履歴クリア</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lottery" class="tool">
+    <div class="grid reverse">
+      <div class="panel lottery-box">
+        <div>
+          <div class="lottery-card" id="lotteryCard">くじ</div>
+          <div class="result" id="lotteryResult">
+            <div class="label">結果</div>
+            <div class="big">未抽選</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>くじ引き</h2>
+        <p class="muted">参加者名や景品、役職を入れて、1つずつ引けます。重複なし抽選にも対応。</p>
+
+        <label for="lotteryItems">くじの中身</label>
+        <textarea id="lotteryItems">1
+2
+3
+4
+5
+6</textarea>
+
+        <div class="check-row">
+          <input type="checkbox" id="lotteryNoReturn" checked>
+          <span>引いたくじを箱から減らす</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="drawLotteryBtn">くじを引く</button>
+          <button class="secondary" id="resetLotteryBtn">くじ箱リセット</button>
+          <button class="secondary" id="copyLotteryBtn">結果コピー</button>
+        </div>
+
+        <div class="history-list" id="lotteryHistory"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="amida" class="tool">
+    <div class="grid">
+      <div class="panel">
+        <h2>あみだくじ</h2>
+        <p class="muted">上段の参加者と下段の結果を1行ずつ入力して生成します。人数が違う場合は少ない方に合わせます。</p>
+
+        <label for="amidaNames">参加者</label>
+        <textarea id="amidaNames">1
+2
+3
+4
+5</textarea>
+
+        <label for="amidaResults">結果</label>
+        <textarea id="amidaResults">A
+B
+C
+D
+E</textarea>
+
+        <div class="inline">
+          <div>
+            <label for="amidaRungs">横線の多さ</label>
+            <select id="amidaRungs">
+              <option value="few">少なめ</option>
+              <option value="normal" selected>普通</option>
+              <option value="many">多め</option>
+            </select>
+          </div>
+          <div>
+            <label for="amidaStart">たどる人</label>
+            <select id="amidaStart"></select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="generateAmidaBtn">あみだ生成</button>
+          <button id="traceAmidaBtn">選んだ人をたどる</button>
+          <button class="secondary" id="copyAmidaBtn">対応表コピー</button>
+        </div>
+
+        <div class="result" id="amidaResult">
+          <div class="label">結果</div>
+          <div class="big">未実行</div>
+        </div>
+      </div>
+
+      <div class="panel amida-wrap">
+        <div class="amida-stage">
+          <canvas id="amidaCanvas" width="920" height="430"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="participants" class="tool">
+    <div class="grid">
+      <div class="panel">
+        <h2>参加希望抽出</h2>
+        <p class="muted">
+          Discordのコピー文から、参加希望者だけを自動抽出します。
+          「ノ」のような挙手コメントを拾い、リアクション欄や「返信」「転送」などのUI文字は無視します。
+        </p>
+
+        <label for="participantRaw">Discordからコピーした本文</label>
+        <textarea id="participantRaw" style="min-height:250px;">1 — 22:532026年7月9日 木曜日 22:53
+へ
+:thumbsup:
+クリックしてリアクション
+:tea:
+クリックしてリアクション
+:heart:
+クリックしてリアクション
+リアクションを付ける
+返信
+転送
+その他
+
+2 — 22:532026年7月9日 木曜日 22:53
+ノ
+:thumbsup:
+クリックしてリアクション
+:tea:
+クリックしてリアクション
+:heart:
+クリックしてリアクション
+リアクションを付ける
+編集
+転送
+その他
+
+3 — 22:532026年7月9日 木曜日 22:53
+ノ
+:thumbsup:
+クリックしてリアクション
+:tea:
+クリックしてリアクション
+:heart:
+クリックしてリアクション
+リアクションを付ける
+返信
+転送
+その他
+
+4 — 22:542026年7月9日 木曜日 22:54
+ノ
+:thumbsup:
+クリックしてリアクション
+:tea:
+クリックしてリアクション
+:heart:
+クリックしてリアクション
+リアクションを付ける
+返信
+転送
+その他
+
+5 — 22:542026年7月9日 木曜日 22:54
+へ
+:thumbsup:
+クリックしてリアクション
+:tea:
+クリックしてリアクション
+:heart:
+クリックしてリアクション
+リアクションを付ける
+返信
+転送
+その他
+
+6 — 22:542026年7月9日 木曜日 22:54
+ノ</textarea>
+
+        <div class="inline">
+          <div>
+            <label for="joinWords">参加判定語</label>
+            <textarea id="joinWords" style="min-height:120px;">ノ
+ﾉ
+参加
+参加希望
+希望
+挙手
+行きます
+行けます
+やります
+やりたい
+入ります
+お願いします
+はい</textarea>
+          </div>
+          <div>
+            <label for="notJoinWords">除外判定語</label>
+            <textarea id="notJoinWords" style="min-height:120px;">へ
+不参加
+辞退
+見学
+観戦
+保留
+無理
+いけない
+行けない
+キャンセル</textarea>
+          </div>
+        </div>
+
+        <div class="inline">
+          <div>
+            <label for="participantMode">判定モード</label>
+            <select id="participantMode">
+              <option value="smart" selected>おすすめ：短文は完全一致、長文は一部一致</option>
+              <option value="exact">完全一致のみ</option>
+              <option value="include">一部一致も許可</option>
+            </select>
+          </div>
+          <div>
+            <label for="participantFormat">コピー形式</label>
+            <select id="participantFormat">
+              <option value="lines" selected>名前だけ・改行区切り</option>
+              <option value="numbered">番号付き</option>
+              <option value="comma">カンマ区切り</option>
+              <option value="discord">Discord投稿向け</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="participantUnique" checked>
+          <span>同じ名前は1回だけ出力する</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="extractParticipantsBtn">参加者を抽出</button>
+          <button class="secondary" id="copyParticipantsBtn">結果コピー</button>
+          <button class="secondary" id="clearParticipantsBtn">入力クリア</button>
+        </div>
+
+        <div class="btn-row">
+          <button class="good" id="sendParticipantsRouletteBtn">ルーレットへ送る</button>
+          <button class="good" id="sendParticipantsLotteryBtn">くじへ送る</button>
+          <button class="good" id="sendParticipantsOrderTeamBtn">順番・チームへ送る</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="result">
+          <div class="label" id="participantSummary">抽出結果</div>
+          <div class="output-box" id="participantOutput">未抽出</div>
+        </div>
+
+        <h3 style="margin-top:16px;">判定の内訳</h3>
+        <p class="muted">
+          参加＝出力対象、除外＝「へ」「見学」などで除外、不明＝参加判定語に一致しなかった発言です。
+        </p>
+        <div id="participantDetails"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="extras" class="tool">
+    <div class="small-grid">
+      <div class="card-mini">
+        <h2>コイントス</h2>
+        <div class="coin" id="coin">?</div>
+        <div class="btn-row">
+          <button id="flipCoinBtn">投げる</button>
+          <button class="secondary" id="copyCoinBtn">コピー</button>
+        </div>
+        <div class="result" id="coinResult"><div class="label">結果</div><div class="big">未実行</div></div>
+      </div>
+
+      <div class="card-mini">
+        <h2>数字ランダム</h2>
+        <div class="inline">
+          <div>
+            <label for="numMin">最小</label>
+            <input id="numMin" type="number" value="1">
+          </div>
+          <div>
+            <label for="numMax">最大</label>
+            <input id="numMax" type="number" value="100">
+          </div>
+          <div>
+            <label for="numCount">個数</label>
+            <input id="numCount" type="number" min="1" max="200" value="1">
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="numUnique" checked>
+          <span>重複なし</span>
+        </div>
+        <div class="btn-row">
+          <button id="genNumBtn">生成</button>
+          <button class="secondary" id="copyNumBtn">コピー</button>
+        </div>
+        <div class="result" id="numResult"><div class="label">結果</div><div class="big">未生成</div></div>
+      </div>
+
+      <div class="card-mini">
+        <h2>順番シャッフル</h2>
+        <label for="orderItems">参加者・項目</label>
+        <textarea id="orderItems">1
+2
+3
+4
+5</textarea>
+        <div class="btn-row">
+          <button id="shuffleOrderBtn">順番を決める</button>
+          <button class="secondary" id="copyOrderBtn">コピー</button>
+        </div>
+        <div class="result copy-area" id="orderResult">未実行</div>
+      </div>
+
+      <div class="card-mini">
+        <h2>チーム分け</h2>
+        <label for="teamItems">参加者</label>
+        <textarea id="teamItems">1
+2
+3
+4
+5
+6
+7
+8</textarea>
+        <div class="inline">
+          <div>
+            <label for="teamCount">チーム数</label>
+            <input id="teamCount" type="number" min="2" max="20" value="2">
+          </div>
+          <div>
+            <label for="teamMode">分け方</label>
+            <select id="teamMode">
+              <option value="balanced">人数を均等にする</option>
+              <option value="random">完全ランダム寄り</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="makeTeamsBtn">チーム分け</button>
+          <button class="secondary" id="copyTeamsBtn">コピー</button>
+        </div>
+        <div class="team-output" id="teamOutput"></div>
+      </div>
+
+      <div class="card-mini">
+        <h2>ランダムお題</h2>
+        <p class="muted">場が止まった時用の軽いお題です。自由に編集できます。</p>
+        <label for="topicItems">お題一覧</label>
+        <textarea id="topicItems">最近ちょっと嬉しかったこと
+好きな作品を30秒で紹介
+今やってみたい企画
+自分の小さなこだわり
+今日の調子を天気で例える
+この中で一番運が強そうな人
+声だけで演じやすいキャラ
+一番好きな悪役
+今後やってみたい遊び
+人生で一度はやってみたいこと</textarea>
+        <div class="btn-row">
+          <button id="topicBtn">お題を出す</button>
+          <button class="secondary" id="copyTopicBtn">コピー</button>
+        </div>
+        <div class="result" id="topicResult"><div class="label">結果</div><div class="big">未抽選</div></div>
+      </div>
+
+      <div class="card-mini">
+        <h2>結果ログ</h2>
+        <p class="muted">このページ内で出した主な結果が記録されます。</p>
+        <div class="btn-row">
+          <button class="secondary" id="copyAllLogBtn">ログコピー</button>
+          <button class="danger" id="clearAllLogBtn">ログ削除</button>
+        </div>
+        <div class="result copy-area" id="allLog">まだログはありません。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">Party Random Tool Box / single HTML / offline ready</div>
+</main>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const splitLines = (text) => text
+    .split(/\n|,/)
+    .map(v => v.trim())
+    .filter(Boolean);
+
+  const colors = [
+    "#facc15", "#fb7185", "#38bdf8", "#34d399",
+    "#a78bfa", "#f97316", "#22c55e", "#e879f9",
+    "#60a5fa", "#f43f5e", "#fde047", "#2dd4bf"
+  ];
+
+  let lastResults = {};
+  let globalLog = [];
+
+  function beep(freq = 660, duration = 0.06, type = "sine") {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.055, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function showToast(text = "コピーしました") {
+    const toast = $("toast");
+    toast.textContent = text;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1400);
+  }
+
+  async function copyText(text) {
+    if (!text || text === "未抽選" || text === "未実行" || text === "未生成") {
+      showToast("コピーする結果がありません");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("コピーしました");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("コピーしました");
+    }
+  }
+
+  function addLog(kind, value) {
+    const line = `[${new Date().toLocaleTimeString()}] ${kind}: ${value}`;
+    globalLog.unshift(line);
+    globalLog = globalLog.slice(0, 80);
+    $("allLog").textContent = globalLog.length ? globalLog.join("\n") : "まだログはありません。";
+  }
+
+  function flash(el) {
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("section.tool").forEach(s => s.classList.remove("active"));
+      btn.classList.add("active");
+      $(btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "roulette") drawWheel();
+      if (btn.dataset.tab === "amida") drawAmida();
+    });
+  });
+
+  // Roulette
+  const wheelCanvas = $("wheelCanvas");
+  const wheelCtx = wheelCanvas.getContext("2d");
+  let currentRotation = 0;
+  let spinning = false;
+
+  const roulettePresets = {
+    numbers6: ["1", "2", "3", "4", "5", "6"],
+    numbers10: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+    yesno: ["YES", "NO"],
+    talk: ["好きな作品", "最近の失敗談", "自分の強み", "おすすめ紹介", "小さな悩み", "最近笑ったこと", "今後やりたい企画", "今日の調子"],
+    party: ["右の人を褒める", "10秒自己紹介", "次の司会", "お題を出す", "一回休み", "全員で拍手", "好きな台詞を言う", "今日のMVPを選ぶ"]
+  };
+
+  function getRouletteItems() {
+    const items = splitLines($("rouletteItems").value);
+    return items.length ? items : ["未設定"];
+  }
+
+  function drawWheel() {
+    const items = getRouletteItems();
+    const w = wheelCanvas.width;
+    const h = wheelCanvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    const r = Math.min(cx, cy) - 12;
+    const arc = Math.PI * 2 / items.length;
+    wheelCtx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < items.length; i++) {
+      const start = -Math.PI / 2 + i * arc;
+      const end = start + arc;
+      wheelCtx.beginPath();
+      wheelCtx.moveTo(cx, cy);
+      wheelCtx.arc(cx, cy, r, start, end);
+      wheelCtx.closePath();
+      wheelCtx.fillStyle = colors[i % colors.length];
+      wheelCtx.fill();
+      wheelCtx.strokeStyle = "rgba(255,255,255,.85)";
+      wheelCtx.lineWidth = 4;
+      wheelCtx.stroke();
+
+      wheelCtx.save();
+      wheelCtx.translate(cx, cy);
+      wheelCtx.rotate(start + arc / 2);
+      wheelCtx.textAlign = "right";
+      wheelCtx.textBaseline = "middle";
+      wheelCtx.fillStyle = "#111827";
+      wheelCtx.font = `900 ${items.length > 12 ? 24 : 32}px system-ui, sans-serif`;
+      const text = items[i].length > 13 ? items[i].slice(0, 12) + "…" : items[i];
+      wheelCtx.fillText(text, r - 36, 0);
+      wheelCtx.restore();
+    }
+
+    wheelCtx.beginPath();
+    wheelCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    wheelCtx.strokeStyle = "rgba(255,255,255,.9)";
+    wheelCtx.lineWidth = 8;
+    wheelCtx.stroke();
+  }
+
+  function setRouletteResult(text) {
+    $("rouletteResult").innerHTML = `<div class="label">結果</div><div class="big">${escapeHtml(text)}</div>`;
+    lastResults.roulette = text;
+    addLog("ルーレット", text);
+    flash($("rouletteResult"));
+  }
+
+  function spinWheel() {
+    if (spinning) return;
+    const items = getRouletteItems();
+    if (!items.length) return;
+
+    spinning = true;
+    drawWheel();
+
+    const power = $("spinPower").value;
+    const extraTurns = power === "dramatic" ? randomInt(9, 14) : power === "strong" ? randomInt(7, 10) : randomInt(5, 8);
+    const selectedIndex = randomInt(0, items.length - 1);
+    const arcDeg = 360 / items.length;
+    const segmentCenter = selectedIndex * arcDeg + arcDeg / 2;
+    const finalDeg = extraTurns * 360 + (360 - segmentCenter);
+    currentRotation += finalDeg;
+
+    wheelCanvas.style.transition = "transform 4s cubic-bezier(.09,.7,.1,1)";
+    wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
+
+    let ticks = 0;
+    const tickTimer = setInterval(() => {
+      ticks++;
+      beep(420 + (ticks % 5) * 30, .025, "square");
+      if (ticks > 24) clearInterval(tickTimer);
+    }, 110);
+
+    setTimeout(() => {
+      spinning = false;
+      const result = items[selectedIndex];
+      setRouletteResult(result);
+      beep(900, .12, "triangle");
+
+      if ($("removeRouletteWinner").checked && items.length > 1) {
+        const nextItems = items.filter((_, i) => i !== selectedIndex);
+        $("rouletteItems").value = nextItems.join("\n");
+        setTimeout(drawWheel, 160);
+      }
+    }, 4100);
+  }
+
+  $("rouletteItems").addEventListener("input", drawWheel);
+  $("redrawWheelBtn").addEventListener("click", drawWheel);
+  $("drawWheelBtn").addEventListener("click", spinWheel);
+  $("copyRouletteBtn").addEventListener("click", () => copyText(lastResults.roulette || ""));
+  $("roulettePreset").addEventListener("change", (e) => {
+    const value = e.target.value;
+    if (roulettePresets[value]) {
+      $("rouletteItems").value = roulettePresets[value].join("\n");
+      drawWheel();
+    }
+  });
+
+  // Dice
+  let diceHistory = [];
+
+  function currentDiceSides() {
+    const base = $("diceSides").value;
+    return base === "custom" ? clamp(parseInt($("customSides").value || 6, 10), 2, 9999) : parseInt(base, 10);
+  }
+
+  function renderDicePlaceholders(count) {
+    const area = $("diceArea");
+    area.innerHTML = "";
+    const shown = Math.min(count, 12);
+    for (let i = 0; i < shown; i++) {
+      const d = document.createElement("div");
+      d.className = "die";
+      d.textContent = "?";
+      area.appendChild(d);
+    }
+    if (count > shown) {
+      const more = document.createElement("div");
+      more.className = "pill";
+      more.textContent = `+${count - shown}個`;
+      area.appendChild(more);
+    }
+  }
+
+  function rollDice() {
+    const count = clamp(parseInt($("diceCount").value || 1, 10), 1, 30);
+    const sides = currentDiceSides();
+    const modifier = parseInt($("diceModifier").value || 0, 10);
+    const mode = $("diceKeep").value;
+
+    renderDicePlaceholders(count);
+    document.querySelectorAll(".die").forEach(d => d.classList.add("rolling"));
+    let ticks = 0;
+    const timer = setInterval(() => {
+      ticks++;
+      document.querySelectorAll(".die").forEach(d => d.textContent = randomInt(1, sides));
+      beep(260 + ticks * 15, .025, "square");
+      if (ticks >= 12) clearInterval(timer);
+    }, 80);
+
+    setTimeout(() => {
+      const rolls = Array.from({ length: count }, () => randomInt(1, sides));
+      const diceEls = document.querySelectorAll(".die");
+      diceEls.forEach((d, i) => {
+        d.classList.remove("rolling");
+        d.textContent = rolls[i] ?? "…";
+      });
+
+      let value;
+      if (mode === "max") value = Math.max(...rolls) + modifier;
+      else if (mode === "min") value = Math.min(...rolls) + modifier;
+      else if (mode === "list") value = rolls.join(", ");
+      else value = rolls.reduce((a,b) => a+b, 0) + modifier;
+
+      const modText = modifier ? ` / 補正 ${modifier >= 0 ? "+" : ""}${modifier}` : "";
+      const resultText = mode === "list"
+        ? `出目：${value}`
+        : `${value}`;
+      $("diceResult").innerHTML = `<div class="label">${count}D${sides}${modText} / 出目：${rolls.join(", ")}</div><div class="big">${escapeHtml(resultText)}</div>`;
+      flash($("diceResult"));
+      lastResults.dice = `${count}D${sides}${modText} = ${resultText}（出目：${rolls.join(", ")}）`;
+      diceHistory.unshift(lastResults.dice);
+      diceHistory = diceHistory.slice(0, 12);
+      $("diceHistory").innerHTML = diceHistory.map(v => `<span class="pill">${escapeHtml(v)}</span>`).join("");
+      addLog("ダイス", lastResults.dice);
+      beep(880, .11, "triangle");
+    }, 1100);
+  }
+
+  $("diceSides").addEventListener("change", () => {
+    $("customSidesWrap").style.display = $("diceSides").value === "custom" ? "block" : "none";
+  });
+  $("rollDiceBtn").addEventListener("click", rollDice);
+  $("clearDiceHistoryBtn").addEventListener("click", () => {
+    diceHistory = [];
+    $("diceHistory").innerHTML = "";
+  });
+  $("copyDiceBtn").addEventListener("click", () => copyText(lastResults.dice || ""));
+
+  // Probability
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[s]));
+  }
+
+  function addProbRow(name = "", weight = 1) {
+    const row = document.createElement("div");
+    row.className = "prob-row";
+    row.innerHTML = `
+      <input class="prob-name" value="${escapeHtml(name)}" placeholder="結果名">
+      <input class="prob-weight" type="number" min="0" step="0.1" value="${weight}">
+      <button class="danger" type="button">×</button>
+    `;
+    row.querySelector("button").addEventListener("click", () => row.remove());
+    $("probRows").appendChild(row);
+  }
+
+  function getWeightedRows() {
+    return Array.from(document.querySelectorAll(".prob-row")).map(row => ({
+      name: row.querySelector(".prob-name").value.trim(),
+      weight: parseFloat(row.querySelector(".prob-weight").value || 0)
+    })).filter(r => r.name && r.weight > 0);
+  }
+
+  let probHistory = [];
+
+  function setProbResult(text, detail = "") {
+    $("probResult").innerHTML = `<div class="label">${escapeHtml(detail || "結果")}</div><div class="big">${escapeHtml(text)}</div>`;
+    flash($("probResult"));
+    lastResults.prob = detail ? `${text}（${detail}）` : text;
+    probHistory.unshift(lastResults.prob);
+    probHistory = probHistory.slice(0, 20);
+    $("probHistory").innerHTML = probHistory.map(v => `<span class="pill">${escapeHtml(v)}</span>`).join("");
+    addLog("確率", lastResults.prob);
+  }
+
+  $("rollPercentBtn").addEventListener("click", () => {
+    const rate = clamp(parseFloat($("successRate").value || 0), 0, 100);
+    const roll = Math.random() * 100;
+    const success = roll < rate;
+    const text = success ? $("successName").value.trim() || "成功" : $("failName").value.trim() || "失敗";
+    setProbResult(text, `判定値 ${roll.toFixed(2)} / 成功率 ${rate}%`);
+    beep(success ? 880 : 300, .1, success ? "triangle" : "sawtooth");
+  });
+
+  $("rollWeightBtn").addEventListener("click", () => {
+    const rows = getWeightedRows();
+    if (!rows.length) {
+      setProbResult("候補なし", "重み付き抽選");
+      return;
+    }
+    const total = rows.reduce((a,b) => a + b.weight, 0);
+    let r = Math.random() * total;
+    let selected = rows[0];
+    for (const row of rows) {
+      r -= row.weight;
+      if (r <= 0) {
+        selected = row;
+        break;
+      }
+    }
+    const percent = selected.weight / total * 100;
+    setProbResult(selected.name, `重み ${selected.weight} / 約${percent.toFixed(1)}%`);
+    beep(860, .1, "triangle");
+  });
+
+  $("addProbRowBtn").addEventListener("click", () => addProbRow("候補", 1));
+  $("copyProbBtn").addEventListener("click", () => copyText(lastResults.prob || ""));
+  $("clearProbHistoryBtn").addEventListener("click", () => {
+    probHistory = [];
+    $("probHistory").innerHTML = "";
+  });
+  addProbRow("大成功", 5);
+  addProbRow("成功", 45);
+  addProbRow("失敗", 40);
+  addProbRow("大失敗", 10);
+
+
+  // Participant extractor
+  let lastParticipantNames = [];
+
+  const participantNoiseLines = new Set([
+    "クリックしてリアクション",
+    "リアクションを付ける",
+    "返信",
+    "転送",
+    "その他",
+    "編集",
+    "リアクションを追加",
+    "スレッドを作成",
+    "メッセージリンクをコピー",
+    "未読にする",
+    "ピン留め",
+    "削除"
+  ]);
+
+  function normalizeJudgeText(text) {
+    return String(text || "")
+      .replace(/[！!。．.、，,\s　]/g, "")
+      .replace(/[Ｎｎ]/g, "n")
+      .trim()
+      .toLowerCase();
+  }
+
+  function isDiscordHeader(line) {
+    const m = String(line).match(/^(.+?)\s+—\s+(.+)$/);
+    if (!m) return null;
+    const right = m[2];
+    if (/\d{1,2}:\d{2}|年|月|曜日|Today|Yesterday|今日|昨日/.test(right)) {
+      return m[1].trim();
+    }
+    return null;
+  }
+
+  function isNoiseLine(line) {
+    const s = String(line || "").trim();
+    if (!s) return true;
+    if (participantNoiseLines.has(s)) return true;
+    if (/^:.+:$/.test(s)) return true;
+    if (/^<:.+?:\d+>$/.test(s)) return true;
+    if (/^https?:\/\//.test(s)) return false;
+    return false;
+  }
+
+  function parseDiscordMessages(raw) {
+    const lines = String(raw || "").replace(/\r/g, "").split("\n");
+    const messages = [];
+    let current = null;
+
+    for (const originalLine of lines) {
+      const line = originalLine.trim();
+      const name = isDiscordHeader(line);
+      if (name) {
+        if (current) messages.push(current);
+        current = { name, lines: [] };
+        continue;
+      }
+      if (!current) continue;
+      if (!isNoiseLine(line)) current.lines.push(line);
+    }
+    if (current) messages.push(current);
+
+    return messages.map(m => ({
+      name: m.name,
+      body: m.lines.join("\n").trim(),
+      lines: m.lines
+    })).filter(m => m.name && m.body);
+  }
+
+  function getJudgeWords(id) {
+    return splitLines($(id).value).map(normalizeJudgeText).filter(Boolean);
+  }
+
+  function wordMatches(body, words, mode) {
+    const lineTexts = String(body || "").split("\n").map(normalizeJudgeText).filter(Boolean);
+    const allText = normalizeJudgeText(body);
+    if (!allText) return false;
+
+    for (const word of words) {
+      if (!word) continue;
+      if (mode === "exact") {
+        if (lineTexts.some(line => line === word)) return true;
+      } else if (mode === "include") {
+        if (allText.includes(word)) return true;
+      } else {
+        // smart: 「ノ」「へ」などの短い語は完全一致、2文字以上は完全一致または一部一致
+        if (lineTexts.some(line => line === word)) return true;
+        if (word.length >= 2 && allText.includes(word)) return true;
+      }
+    }
+    return false;
+  }
+
+  function judgeParticipantMessage(body) {
+    const mode = $("participantMode").value;
+    const joinWords = getJudgeWords("joinWords");
+    const notJoinWords = getJudgeWords("notJoinWords");
+
+    const no = wordMatches(body, notJoinWords, mode);
+    const join = wordMatches(body, joinWords, mode);
+
+    if (no) return "no";
+    if (join) return "join";
+    return "unknown";
+  }
+
+  function formatParticipants(names) {
+    const format = $("participantFormat").value;
+    if (!names.length) return "";
+    if (format === "numbered") {
+      return names.map((name, i) => `${i + 1}. ${name}`).join("\n");
+    }
+    if (format === "comma") {
+      return names.join("、");
+    }
+    if (format === "discord") {
+      return `【参加希望者】\n${names.map(name => `・${name}`).join("\n")}\n\n合計：${names.length}名`;
+    }
+    return names.join("\n");
+  }
+
+  function extractParticipants() {
+    const raw = $("participantRaw").value;
+    const messages = parseDiscordMessages(raw);
+    const unique = $("participantUnique").checked;
+    const seen = new Set();
+    const judged = messages.map(m => ({
+      ...m,
+      state: judgeParticipantMessage(m.body)
+    }));
+
+    let names = [];
+    for (const item of judged) {
+      if (item.state !== "join") continue;
+      if (unique && seen.has(item.name)) continue;
+      seen.add(item.name);
+      names.push(item.name);
+    }
+
+    lastParticipantNames = names;
+    const output = formatParticipants(names);
+    $("participantOutput").textContent = output || "参加希望者を検出できませんでした。判定語を追加するか、コピー文を確認してください。";
+    $("participantSummary").textContent = `抽出結果：${names.length}名 / 読み取り発言 ${messages.length}件`;
+    $("participantDetails").innerHTML = judged.length
+      ? judged.map(item => {
+          const label = item.state === "join" ? "参加" : item.state === "no" ? "除外" : "不明";
+          return `
+            <div class="participant-card ${item.state}">
+              <div class="participant-name">${escapeHtml(item.name)}</div>
+              <div class="participant-message">${escapeHtml(item.body)}</div>
+              <div><span class="state-badge ${item.state}">${label}</span></div>
+            </div>
+          `;
+        }).join("")
+      : `<div class="muted">発言者を読み取れませんでした。「名前 — 時刻」の形でコピーされているか確認してください。</div>`;
+
+    lastResults.participants = output;
+    if (names.length) addLog("参加希望抽出", names.join(" / "));
+    flash($("participantOutput").parentElement);
+    return names;
+  }
+
+  function ensureParticipantNames() {
+    if (!lastParticipantNames.length) {
+      extractParticipants();
+    }
+    return lastParticipantNames;
+  }
+
+  $("extractParticipantsBtn").addEventListener("click", extractParticipants);
+  $("copyParticipantsBtn").addEventListener("click", () => {
+    if (!lastResults.participants) extractParticipants();
+    copyText(lastResults.participants || "");
+  });
+  $("clearParticipantsBtn").addEventListener("click", () => {
+    $("participantRaw").value = "";
+    $("participantOutput").textContent = "未抽出";
+    $("participantSummary").textContent = "抽出結果";
+    $("participantDetails").innerHTML = "";
+    lastParticipantNames = [];
+    lastResults.participants = "";
+  });
+  $("sendParticipantsRouletteBtn").addEventListener("click", () => {
+    const names = ensureParticipantNames();
+    if (!names.length) return showToast("送る参加者がありません");
+    $("rouletteItems").value = names.join("\n");
+    drawWheel();
+    showToast("ルーレットへ送りました");
+  });
+  $("sendParticipantsLotteryBtn").addEventListener("click", () => {
+    const names = ensureParticipantNames();
+    if (!names.length) return showToast("送る参加者がありません");
+    $("lotteryItems").value = names.join("\n");
+    lotteryBox = [];
+    lotterySourceKey = "";
+    showToast("くじへ送りました");
+  });
+  $("sendParticipantsOrderTeamBtn").addEventListener("click", () => {
+    const names = ensureParticipantNames();
+    if (!names.length) return showToast("送る参加者がありません");
+    $("orderItems").value = names.join("\n");
+    $("teamItems").value = names.join("\n");
+    showToast("順番・チーム分けへ送りました");
+  });
+
+
+  // Lottery
+  let lotteryBox = [];
+  let lotterySourceKey = "";
+
+  function getLotterySource() {
+    return splitLines($("lotteryItems").value);
+  }
+
+  function ensureLotteryBox(reset = false) {
+    const items = getLotterySource();
+    const key = items.join("||");
+    if (reset || key !== lotterySourceKey || !lotteryBox.length) {
+      lotteryBox = [...items];
+      lotterySourceKey = key;
+    }
+  }
+
+  function drawLottery() {
+    ensureLotteryBox(false);
+    if (!lotteryBox.length) {
+      $("lotteryCard").textContent = "空";
+      $("lotteryResult").innerHTML = `<div class="label">結果</div><div class="big">くじがありません</div>`;
+      return;
+    }
+
+    const card = $("lotteryCard");
+    card.classList.add("drawing");
+    let ticks = 0;
+    const all = $("lotteryNoReturn").checked ? lotteryBox : getLotterySource();
+    const timer = setInterval(() => {
+      ticks++;
+      card.textContent = all[randomInt(0, all.length - 1)] || "くじ";
+      beep(390 + ticks * 16, .025, "square");
+      if (ticks >= 14) clearInterval(timer);
+    }, 70);
+
+    setTimeout(() => {
+      const index = randomInt(0, lotteryBox.length - 1);
+      const result = lotteryBox[index];
+      if ($("lotteryNoReturn").checked) lotteryBox.splice(index, 1);
+      card.classList.remove("drawing");
+      card.textContent = result;
+      $("lotteryResult").innerHTML = `<div class="label">残り ${lotteryBox.length} 件</div><div class="big">${escapeHtml(result)}</div>`;
+      flash($("lotteryResult"));
+      lastResults.lottery = result;
+      $("lotteryHistory").insertAdjacentHTML("afterbegin", `<span class="pill">${escapeHtml(result)}</span>`);
+      addLog("くじ引き", result);
+      beep(880, .1, "triangle");
+    }, 1150);
+  }
+
+  $("drawLotteryBtn").addEventListener("click", drawLottery);
+  $("resetLotteryBtn").addEventListener("click", () => {
+    ensureLotteryBox(true);
+    $("lotteryCard").textContent = "くじ";
+    $("lotteryResult").innerHTML = `<div class="label">結果</div><div class="big">リセット完了</div>`;
+    $("lotteryHistory").innerHTML = "";
+    showToast("くじ箱をリセットしました");
+  });
+  $("copyLotteryBtn").addEventListener("click", () => copyText(lastResults.lottery || ""));
+
+  // Amida
+  const amidaCanvas = $("amidaCanvas");
+  const amidaCtx = amidaCanvas.getContext("2d");
+  let amidaData = null;
+  let amidaMapText = "";
+
+  function getAmidaInputs() {
+    const names = splitLines($("amidaNames").value);
+    const results = splitLines($("amidaResults").value);
+    const n = Math.min(names.length, results.length);
+    return { names: names.slice(0, n), results: results.slice(0, n), n };
+  }
+
+  function updateAmidaStartOptions() {
+    const { names } = getAmidaInputs();
+    const select = $("amidaStart");
+    const current = select.value;
+    select.innerHTML = names.map((name, i) => `<option value="${i}">${escapeHtml(name)}</option>`).join("");
+    if ([...select.options].some(o => o.value === current)) select.value = current;
+  }
+
+  function generateAmidaData() {
+    const { names, results, n } = getAmidaInputs();
+    if (n < 2) {
+      amidaData = null;
+      return;
+    }
+
+    const rungMode = $("amidaRungs").value;
+    const baseRows = rungMode === "many" ? 15 : rungMode === "few" ? 7 : 11;
+    const rungs = [];
+    const used = new Set();
+
+    for (let row = 0; row < baseRows; row++) {
+      const possible = [];
+      for (let col = 0; col < n - 1; col++) {
+        const leftKey = `${row}-${col-1}`;
+        const key = `${row}-${col}`;
+        const rightKey = `${row}-${col+1}`;
+        if (!used.has(leftKey) && !used.has(key) && !used.has(rightKey)) possible.push(col);
+      }
+      if (possible.length) {
+        const countThisRow = Math.random() < .25 && possible.length > 1 ? 2 : 1;
+        for (let k = 0; k < countThisRow; k++) {
+          const valid = possible.filter(c => !used.has(`${row}-${c}`) && !used.has(`${row}-${c-1}`) && !used.has(`${row}-${c+1}`));
+          if (!valid.length) break;
+          const col = valid[randomInt(0, valid.length - 1)];
+          used.add(`${row}-${col}`);
+          rungs.push({ row, col });
+        }
+      }
+    }
+
+    const shuffledResults = shuffle([...results]);
+    amidaData = { names, results: shuffledResults, n, rows: baseRows, rungs };
+    buildAmidaMapText();
+    updateAmidaStartOptions();
+  }
+
+  function amidaPositions() {
+    if (!amidaData) return null;
+    const { n, rows } = amidaData;
+    const w = amidaCanvas.width;
+    const h = amidaCanvas.height;
+    const top = 68;
+    const bottom = h - 62;
+    const left = 62;
+    const right = w - 62;
+    const gapX = n === 1 ? 0 : (right - left) / (n - 1);
+    const gapY = (bottom - top) / (rows + 1);
+    return { w, h, top, bottom, left, right, gapX, gapY };
+  }
+
+  function drawAmida(path = null) {
+    if (!amidaData) generateAmidaData();
+    const ctx = amidaCtx;
+    ctx.clearRect(0, 0, amidaCanvas.width, amidaCanvas.height);
+    const data = amidaData;
+    if (!data) {
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.font = "700 24px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("参加者と結果を2件以上入力してください", amidaCanvas.width/2, amidaCanvas.height/2);
+      return;
+    }
+
+    const pos = amidaPositions();
+    const { names, results, n, rungs } = data;
+    const { top, bottom, left, gapX, gapY } = pos;
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // labels
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < n; i++) {
+      const x = left + i * gapX;
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 18px system-ui";
+      ctx.fillText(truncate(names[i], 9), x, 28);
+      ctx.fillStyle = "#facc15";
+      ctx.font = "900 18px system-ui";
+      ctx.fillText(truncate(results[i], 9), x, amidaCanvas.height - 28);
+    }
+
+    // verticals
+    ctx.strokeStyle = "rgba(255,255,255,.72)";
+    ctx.lineWidth = 5;
+    for (let i = 0; i < n; i++) {
+      const x = left + i * gapX;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, bottom);
+      ctx.stroke();
+    }
+
+    // rungs
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 5;
+    for (const r of rungs) {
+      const y = top + (r.row + 1) * gapY;
+      const x1 = left + r.col * gapX;
+      const x2 = left + (r.col + 1) * gapX;
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+    }
+
+    // endpoints
+    for (let i = 0; i < n; i++) {
+      const x = left + i * gapX;
+      ctx.beginPath();
+      ctx.arc(x, top, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, bottom, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#facc15";
+      ctx.fill();
+    }
+
+    if (path && path.length) {
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (const p of path.slice(1)) ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      const last = path[path.length - 1];
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 14, 0, Math.PI * 2);
+      ctx.fillStyle = "#fb7185";
+      ctx.fill();
+    }
+  }
+
+  function traceAmida(startIndex) {
+    if (!amidaData) generateAmidaData();
+    if (!amidaData) return null;
+    const data = amidaData;
+    const pos = amidaPositions();
+    let col = startIndex;
+    const path = [];
+    const sortedRungs = [...data.rungs].sort((a,b) => a.row - b.row);
+
+    let currentY = pos.top;
+    path.push({ x: pos.left + col * pos.gapX, y: currentY });
+
+    for (let row = 0; row < data.rows; row++) {
+      const y = pos.top + (row + 1) * pos.gapY;
+      path.push({ x: pos.left + col * pos.gapX, y });
+      const rung = sortedRungs.find(r => r.row === row && (r.col === col || r.col === col - 1));
+      if (rung) {
+        if (rung.col === col) col += 1;
+        else if (rung.col === col - 1) col -= 1;
+        path.push({ x: pos.left + col * pos.gapX, y });
+      }
+      currentY = y;
+    }
+
+    path.push({ x: pos.left + col * pos.gapX, y: pos.bottom });
+    return { endIndex: col, result: data.results[col], path };
+  }
+
+  function buildAmidaMapText() {
+    if (!amidaData) return "";
+    const lines = [];
+    for (let i = 0; i < amidaData.n; i++) {
+      const traced = traceAmida(i);
+      lines.push(`${amidaData.names[i]} → ${traced.result}`);
+    }
+    amidaMapText = lines.join("\n");
+    return amidaMapText;
+  }
+
+  function runTraceAmida() {
+    if (!amidaData) generateAmidaData();
+    const startIndex = parseInt($("amidaStart").value || 0, 10);
+    const traced = traceAmida(startIndex);
+    if (!traced) return;
+    drawAmida(traced.path);
+    const name = amidaData.names[startIndex];
+    $("amidaResult").innerHTML = `<div class="label">${escapeHtml(name)} の結果</div><div class="big">${escapeHtml(traced.result)}</div>`;
+    flash($("amidaResult"));
+    lastResults.amida = `${name} → ${traced.result}`;
+    buildAmidaMapText();
+    addLog("あみだくじ", lastResults.amida);
+    beep(880, .1, "triangle");
+  }
+
+  $("generateAmidaBtn").addEventListener("click", () => {
+    generateAmidaData();
+    drawAmida();
+    $("amidaResult").innerHTML = `<div class="label">結果</div><div class="big">生成完了</div>`;
+    showToast("あみだを生成しました");
+  });
+  $("traceAmidaBtn").addEventListener("click", runTraceAmida);
+  $("copyAmidaBtn").addEventListener("click", () => {
+    if (!amidaMapText) buildAmidaMapText();
+    copyText(amidaMapText || "");
+  });
+  $("amidaNames").addEventListener("input", () => {
+    updateAmidaStartOptions();
+    amidaData = null;
+    drawAmida();
+  });
+  $("amidaResults").addEventListener("input", () => {
+    amidaData = null;
+    drawAmida();
+  });
+  $("amidaRungs").addEventListener("change", () => {
+    generateAmidaData();
+    drawAmida();
+  });
+
+  // Extras
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randomInt(0, i);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function truncate(str, len) {
+    str = String(str);
+    return str.length > len ? str.slice(0, len - 1) + "…" : str;
+  }
+
+  $("flipCoinBtn").addEventListener("click", () => {
+    const coin = $("coin");
+    coin.classList.add("flipping");
+    let ticks = 0;
+    const timer = setInterval(() => {
+      ticks++;
+      coin.textContent = ticks % 2 ? "表" : "裏";
+      beep(420, .02, "square");
+      if (ticks >= 15) clearInterval(timer);
+    }, 70);
+
+    setTimeout(() => {
+      const result = Math.random() < .5 ? "表" : "裏";
+      coin.classList.remove("flipping");
+      coin.textContent = result;
+      $("coinResult").innerHTML = `<div class="label">結果</div><div class="big">${result}</div>`;
+      lastResults.coin = result;
+      addLog("コイントス", result);
+      beep(850, .1, "triangle");
+    }, 1150);
+  });
+
+  $("copyCoinBtn").addEventListener("click", () => copyText(lastResults.coin || ""));
+
+  $("genNumBtn").addEventListener("click", () => {
+    let min = parseInt($("numMin").value || 1, 10);
+    let max = parseInt($("numMax").value || 100, 10);
+    let count = clamp(parseInt($("numCount").value || 1, 10), 1, 200);
+    if (min > max) [min, max] = [max, min];
+    const unique = $("numUnique").checked;
+    const range = max - min + 1;
+    if (unique && count > range) count = range;
+
+    let nums = [];
+    if (unique) {
+      nums = shuffle(Array.from({ length: range }, (_, i) => min + i)).slice(0, count);
+    } else {
+      nums = Array.from({ length: count }, () => randomInt(min, max));
+    }
+
+    const text = nums.join(", ");
+    $("numResult").innerHTML = `<div class="label">${min}〜${max} / ${count}個</div><div class="big">${escapeHtml(text)}</div>`;
+    lastResults.number = text;
+    addLog("数字", text);
+    flash($("numResult"));
+  });
+
+  $("copyNumBtn").addEventListener("click", () => copyText(lastResults.number || ""));
+
+  $("shuffleOrderBtn").addEventListener("click", () => {
+    const items = splitLines($("orderItems").value);
+    const result = shuffle(items).map((v, i) => `${i + 1}. ${v}`).join("\n");
+    $("orderResult").textContent = result || "項目がありません";
+    lastResults.order = result;
+    addLog("順番", result.replace(/\n/g, " / "));
+  });
+
+  $("copyOrderBtn").addEventListener("click", () => copyText(lastResults.order || ""));
+
+  $("makeTeamsBtn").addEventListener("click", () => {
+    const items = shuffle(splitLines($("teamItems").value));
+    const teamCount = clamp(parseInt($("teamCount").value || 2, 10), 2, Math.max(2, items.length || 2));
+    const teams = Array.from({ length: teamCount }, () => []);
+    if ($("teamMode").value === "balanced") {
+      items.forEach((name, i) => teams[i % teamCount].push(name));
+    } else {
+      items.forEach(name => teams[randomInt(0, teamCount - 1)].push(name));
+    }
+
+    $("teamOutput").innerHTML = teams.map((team, i) => `
+      <div class="team-card">
+        <strong>チーム${i + 1}</strong>
+        <div>${team.map(escapeHtml).join("<br>") || "なし"}</div>
+      </div>
+    `).join("");
+
+    lastResults.teams = teams.map((team, i) => `チーム${i + 1}: ${team.join(", ") || "なし"}`).join("\n");
+    addLog("チーム分け", lastResults.teams.replace(/\n/g, " / "));
+  });
+
+  $("copyTeamsBtn").addEventListener("click", () => copyText(lastResults.teams || ""));
+
+  $("topicBtn").addEventListener("click", () => {
+    const items = splitLines($("topicItems").value);
+    if (!items.length) return;
+    const topic = items[randomInt(0, items.length - 1)];
+    $("topicResult").innerHTML = `<div class="label">お題</div><div class="big">${escapeHtml(topic)}</div>`;
+    lastResults.topic = topic;
+    addLog("お題", topic);
+    flash($("topicResult"));
+    beep(830, .09, "triangle");
+  });
+
+  $("copyTopicBtn").addEventListener("click", () => copyText(lastResults.topic || ""));
+
+  $("copyAllLogBtn").addEventListener("click", () => copyText(globalLog.join("\n")));
+  $("clearAllLogBtn").addEventListener("click", () => {
+    globalLog = [];
+    $("allLog").textContent = "まだログはありません。";
+  });
+
+  // Initial render
+  drawWheel();
+  renderDicePlaceholders(2);
+  updateAmidaStartOptions();
+  generateAmidaData();
+  drawAmida();
+  extractParticipants();
+
+})();
+</script>
+</body>
+</html>
